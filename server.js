@@ -126,9 +126,13 @@ app.post('/api/trend-brief', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`TrendPulse running at http://localhost:${PORT}`);
-  if (!API_KEY) {
-    console.warn('Warning: ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.');
-  }
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`TrendPulse running at http://localhost:${PORT}`);
+    if (!API_KEY) {
+      console.warn('Warning: ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key.');
+    }
+  });
+}
+
+module.exports = app;

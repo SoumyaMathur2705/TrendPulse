@@ -92,12 +92,23 @@ to build this for anything beyond a personal prototype.
 - **Change the look**: colors and fonts are defined as CSS variables at the top of the
   `<style>` block in `public/index.html`
 
-## Deploying (optional next step)
+## Deploying to Vercel
 
-To share this beyond your laptop, you'd deploy `server.js` to a host that can run Node
-(e.g. Render, Railway, Fly.io, or a VM) and set `ANTHROPIC_API_KEY` as an environment
-variable there instead of in a local `.env` file. Ask me if you want a walkthrough for a
-specific host.
+This repo includes a `vercel.json` that runs `server.js` as a serverless function and
+serves `public/` alongside it.
+
+1. Push this repo to GitHub (already done if you're reading this on GitHub).
+2. Go to https://vercel.com/new and import the repo.
+3. Before the first deploy, add these under **Environment Variables**:
+   - `ANTHROPIC_API_KEY` — your key
+   - `LLM_API_BASE` — only if you're using a gateway instead of Anthropic directly
+   - `LLM_MODEL` — only if your gateway needs a specific model id
+   - `LLM_ALLOW_INSECURE_TLS` — only set to `true` if your gateway uses a self-signed cert
+4. Deploy. Vercel will give you a `*.vercel.app` URL.
+
+Note: if `LLM_API_BASE` points at a private/internal gateway (e.g. a hackathon LAN
+tunnel), it needs to be reachable from the public internet for Vercel's servers to
+reach it — a `localhost`-only or VPN-only endpoint won't work once deployed.
 
 ## Troubleshooting
 
