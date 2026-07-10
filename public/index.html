@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrendPulse — Seller Trend coPilot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='10' width='14' height='14' fill='%23C97A1F' transform='rotate(-8 11 17)'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%231F5C63' transform='rotate(5 16 16)'/%3E%3Crect x='12' y='11' width='14' height='14' fill='%23B23A5E' transform='rotate(-3 19 18)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -33,23 +34,33 @@
     line-height:1.5;
   }
   .wrap{ max-width:920px; margin:0 auto; padding:48px 24px 80px; }
-  .brand{ display:flex; align-items:center; gap:16px; margin-bottom:6px; }
+  .brand{ display:flex; align-items:center; gap:16px; margin-bottom:6px; animation:riseIn .5s ease both; }
   .swatches{ display:flex; }
-  .swatches span{ width:16px;height:16px; display:block; border:1px solid rgba(0,0,0,0.15); }
+  .swatches span{ width:16px;height:16px; display:block; border:1px solid rgba(0,0,0,0.15); transition:transform .25s cubic-bezier(.34,1.56,.64,1); }
   .swatches span:nth-child(1){background:var(--marigold); transform:rotate(-6deg); margin-right:-4px; z-index:3;}
   .swatches span:nth-child(2){background:var(--indigo); transform:rotate(3deg); margin-right:-4px; z-index:2;}
   .swatches span:nth-child(3){background:var(--thread); transform:rotate(-2deg); z-index:1;}
+  .brand:hover .swatches span:nth-child(1){transform:rotate(-14deg) translate(-2px,-2px);}
+  .brand:hover .swatches span:nth-child(2){transform:rotate(8deg) translateY(-3px);}
+  .brand:hover .swatches span:nth-child(3){transform:rotate(6deg) translate(2px,-2px);}
   h1.wordmark{ font-family:'Fraunces',serif; font-weight:600; font-size:28px; margin:0; letter-spacing:-0.01em; }
-  .tagline{ color:var(--ink-soft); font-size:15px; margin:0 0 40px; }
+  .tagline{ color:var(--ink-soft); font-size:15px; margin:0 0 40px; animation:riseIn .5s ease .05s both; }
+
+  @keyframes riseIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
   .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); }
 
-  .intake{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px; margin-bottom:16px; }
+  .intake{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px; margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(33,31,38,0.03), 0 10px 28px -16px rgba(33,31,38,0.14);
+    animation:riseIn .5s ease .1s both;
+  }
   .intake .eyebrow{margin-bottom:10px; display:block;}
   .input-row{ display:flex; gap:10px; }
   #category-input{
     flex:1; font-family:'Fraunces',serif; font-size:20px; font-weight:500;
     border:none; border-bottom:2px solid var(--line); background:transparent;
     padding:8px 2px; color:var(--ink); outline:none;
+    transition:border-color .2s ease;
   }
   #category-input:focus{border-bottom-color:var(--marigold);}
   #category-input::placeholder{color:#B8B3A5; font-weight:400;}
@@ -57,38 +68,61 @@
     font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
     background:var(--ink); color:var(--paper); border:none; border-radius:8px;
     padding:0 22px; cursor:pointer; white-space:nowrap;
+    transition:background .18s ease, transform .12s ease;
   }
+  #generate-btn .arrow{display:inline-block; transition:transform .18s ease;}
   #generate-btn:hover{background:#3a3742;}
+  #generate-btn:hover .arrow{transform:translateX(3px);}
+  #generate-btn:active:not(:disabled){transform:scale(0.97);}
   #generate-btn:disabled{background:#B8B3A5; cursor:default;}
 
   .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
   .chip{
     font-family:'IBM Plex Mono',monospace; font-size:12px; border:1px solid var(--line);
     background:var(--paper); color:var(--ink-soft); padding:6px 12px; border-radius:20px; cursor:pointer;
+    transition:border-color .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease;
   }
-  .chip:hover{border-color:var(--ink-soft); color:var(--ink);}
+  .chip:hover{border-color:var(--ink-soft); color:var(--ink); transform:translateY(-1px); box-shadow:0 4px 10px -6px rgba(33,31,38,0.3);}
+  .chip:active{transform:translateY(0) scale(0.96);}
+
+  button:focus-visible{ outline:2px solid var(--marigold); outline-offset:2px; }
 
   .error-box{
     display:none; background:var(--thread-tint); border:1px solid var(--thread);
     color:#7A1E3B; padding:14px 18px; border-radius:10px; font-size:14px; margin-bottom:16px;
+    animation:riseIn .3s ease both;
   }
 
-  .loading{ display:none; padding:32px 4px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); }
-  .loading .dot{
-    display:inline-block; width:6px;height:6px; background:var(--marigold);
-    border-radius:50%; margin-right:8px; animation:pulse 1.1s infinite ease-in-out;
+  .loading{ display:none; align-items:center; gap:10px; padding:32px 4px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); }
+  .loading .dots{ display:inline-flex; gap:4px; }
+  .loading .dots span{
+    display:block; width:6px;height:6px; background:var(--marigold);
+    border-radius:50%; animation:wave 1.1s infinite ease-in-out;
   }
-  @keyframes pulse{0%,100%{opacity:0.25;}50%{opacity:1;}}
+  .loading .dots span:nth-child(2){animation-delay:0.15s;}
+  .loading .dots span:nth-child(3){animation-delay:0.3s;}
+  @keyframes wave{0%,60%,100%{transform:translateY(0); opacity:0.4;} 30%{transform:translateY(-4px); opacity:1;}}
+  #loading-text{ display:inline-block; }
+  #loading-text.fade-in{ animation:fadeText .4s ease; }
+  @keyframes fadeText{ from{opacity:0; transform:translateY(2px);} to{opacity:1; transform:translateY(0);} }
 
   #results{display:none;}
 
-  .hero{ margin:52px 0 28px; padding-top:28px; border-top:1px solid var(--line); }
+  .hero{ margin:52px 0 28px; padding-top:28px; border-top:1px solid var(--line); animation:riseIn .5s ease both; }
   .hero h2{ font-family:'Fraunces',serif; font-weight:600; font-size:36px; margin:8px 0 14px; letter-spacing:-0.01em; }
   .hero p{ color:var(--ink-soft); font-size:16px; max-width:640px; margin:0; }
 
   .grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin-top:8px; }
-  .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px;
+    box-shadow:0 1px 2px rgba(33,31,38,0.03), 0 8px 22px -14px rgba(33,31,38,0.12);
+    transition:box-shadow .2s ease, transform .2s ease;
+    animation:cardIn .45s ease both;
+  }
+  .card:hover{ box-shadow:0 2px 6px rgba(33,31,38,0.05), 0 14px 30px -14px rgba(33,31,38,0.16); transform:translateY(-2px); }
   .card.wide{grid-column:1 / -1;}
+
+  @keyframes cardIn{ from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);} }
   .tag{
     display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace;
     font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
@@ -126,7 +160,11 @@
   .keyword-cloud .pill{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; background:var(--thread-tint); border:none; color:#7A1E3B; }
 
   .palette-row{display:flex; gap:10px; margin-bottom:14px;}
-  .swatch-chip{ width:38px; height:38px; border-radius:8px; border:1px solid rgba(0,0,0,0.12); flex-shrink:0; }
+  .swatch-chip{
+    width:38px; height:38px; border-radius:8px; border:1px solid rgba(0,0,0,0.12); flex-shrink:0;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .swatch-chip:hover{ transform:translateY(-3px) scale(1.06); box-shadow:0 6px 14px -6px rgba(33,31,38,0.35); }
   .cd-block{margin-bottom:12px;}
   .cd-block:last-child{margin-bottom:0;}
   .cd-label{ font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:4px; }
@@ -139,8 +177,10 @@
   #reset-btn{
     font-family:'IBM Plex Mono',monospace; font-size:13px; background:none; border:1px solid var(--line);
     padding:10px 20px; border-radius:20px; cursor:pointer; color:var(--ink-soft);
+    transition:border-color .15s ease, color .15s ease, transform .12s ease;
   }
   #reset-btn:hover{border-color:var(--ink-soft); color:var(--ink);}
+  #reset-btn:active{transform:scale(0.96);}
 
   @media (max-width:640px){
     .grid{grid-template-columns:1fr;}
@@ -163,7 +203,7 @@
     <span class="eyebrow">Category or SSCAT</span>
     <div class="input-row">
       <input id="category-input" type="text" placeholder="e.g. Maternity Dresses" autocomplete="off">
-      <button id="generate-btn" onclick="generateBrief()">Generate trend brief →</button>
+      <button id="generate-btn" onclick="generateBrief()">Generate trend brief <span class="arrow">→</span></button>
     </div>
     <div class="chips">
       <button class="chip" onclick="quickFill('Comfortwear')">Comfortwear</button>
@@ -178,7 +218,7 @@
   <div class="error-box" id="error-box"></div>
 
   <div class="loading" id="loading">
-    <span class="dot"></span><span id="loading-text">Scanning listings and seasonal demand…</span>
+    <span class="dots"><span></span><span></span><span></span></span><span id="loading-text">Scanning listings and seasonal demand…</span>
   </div>
 
   <div id="results"></div>
@@ -222,12 +262,16 @@ async function generateBrief(){
   document.getElementById('generate-btn').disabled = true;
   document.getElementById('results').style.display = 'none';
   const loadingEl = document.getElementById('loading');
-  loadingEl.style.display = 'block';
+  loadingEl.style.display = 'flex';
   let msgIdx = 0;
-  document.getElementById('loading-text').textContent = loadingMessages[0];
+  const loadingTextEl = document.getElementById('loading-text');
+  loadingTextEl.textContent = loadingMessages[0];
   loadingInterval = setInterval(() => {
     msgIdx = (msgIdx + 1) % loadingMessages.length;
-    document.getElementById('loading-text').textContent = loadingMessages[msgIdx];
+    loadingTextEl.textContent = loadingMessages[msgIdx];
+    loadingTextEl.classList.remove('fade-in');
+    void loadingTextEl.offsetWidth;
+    loadingTextEl.classList.add('fade-in');
   }, 1400);
 
   try{
@@ -337,6 +381,9 @@ function renderBrief(b){
   const resultsEl = document.getElementById('results');
   resultsEl.innerHTML = html;
   resultsEl.style.display = 'block';
+  resultsEl.querySelectorAll('.card').forEach((card, i) => {
+    card.style.animationDelay = `${i * 60}ms`;
+  });
   document.querySelector('.hero').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
