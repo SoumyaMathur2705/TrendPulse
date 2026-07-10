@@ -28,6 +28,9 @@ Respond with ONLY a single valid JSON object, no markdown fences, no preamble, n
     {"title": "3-6 word trend name", "description": "one short sentence, max 18 words"}
   ],
   "product_types": ["short product type phrase", "..."],
+  "product_visuals": [
+    {"product_type": "must exactly match one string from product_types", "svg": "a single-line flat vector icon as a valid SVG string"}
+  ],
   "attributes": ["short attribute sellers should add", "..."],
   "seller_pitch": "a 2-3 sentence first-person style pitch a seller could use to describe why they're launching this product, written to sound persuasive and specific, not generic",
   "priority_gaps": ["short phrase describing a whitespace or under-served gap, ordered by priority, most important first", "..."],
@@ -40,7 +43,14 @@ Respond with ONLY a single valid JSON object, no markdown fences, no preamble, n
   "use_cases": ["short phrase describing who/when this product gets used", "..."]
 }
 
-Provide exactly: 4 emerging_trends, 6 product_types, 7 attributes, 4 priority_gaps, 9 keywords, 4 color_palette entries with real distinct hex values matching the described palette, 5 use_cases. Be specific to the category given, never generic filler.`;
+Provide exactly: 4 emerging_trends, 6 product_types, 6 product_visuals (one per product_type, same order), 7 attributes, 4 priority_gaps, 9 keywords, 4 color_palette entries with real distinct hex values matching the described palette, 5 use_cases. Be specific to the category given, never generic filler.
+
+Rules for each "svg" value in product_visuals:
+- Must be a single-line string (no newlines) starting with "<svg" and ending with "</svg>".
+- Use viewBox="0 0 64 64" and only simple flat shapes: <path>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <line>, <g>. No <text>, no <script>, no external references (no href/xlink:href/image tags), no filters, no gradients.
+- Use ONLY single quotes for every attribute value inside the SVG (e.g. viewBox='0 0 64 64'), never double quotes, so it embeds safely inside a JSON string.
+- Color the icon using hex values from this brief's own creative_direction.color_palette so it visually matches the trend.
+- Keep it a simple, recognizable flat icon silhouette of that specific product type (not a generic box or placeholder), under 500 characters.`;
 
 app.post('/api/trend-brief', async (req, res) => {
   if (!API_KEY) {
@@ -62,7 +72,7 @@ app.post('/api/trend-brief', async (req, res) => {
       headers['Authorization'] = `Bearer ${API_KEY}`;
       body = {
         model: CHAT_MODEL,
-        max_tokens: 1200,
+        max_tokens: 2400,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: `Category or SSCAT: ${category}` }
@@ -73,7 +83,7 @@ app.post('/api/trend-brief', async (req, res) => {
       headers['anthropic-version'] = '2023-06-01';
       body = {
         model: 'claude-sonnet-5',
-        max_tokens: 1200,
+        max_tokens: 2400,
         system: SYSTEM_PROMPT,
         messages: [
           { role: 'user', content: `Category or SSCAT: ${category}` }

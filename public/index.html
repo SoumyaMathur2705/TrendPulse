@@ -142,6 +142,18 @@
   .pill-list{ display:flex; flex-wrap:wrap; gap:8px; }
   .pill{ font-size:13px; border:1px solid var(--line); padding:6px 12px; border-radius:20px; background:var(--paper); }
 
+  .visual-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+  .visual-item{
+    display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .visual-item:hover{ transform:translateY(-2px); box-shadow:0 6px 14px -8px rgba(33,31,38,0.25); }
+  .visual-item .pv-icon{ width:44px; height:44px; }
+  .visual-item .pv-icon svg{ width:100%; height:100%; display:block; }
+  .visual-item .pv-label{ font-size:12px; color:var(--ink-soft); line-height:1.3; }
+  @media (max-width:640px){ .visual-grid{grid-template-columns:repeat(2, minmax(0,1fr));} }
+
   .check-list{list-style:none; margin:0; padding:0;}
   .check-list li{ font-size:14px; padding:6px 0 6px 22px; position:relative; border-bottom:1px solid var(--line); }
   .check-list li:last-child{border-bottom:none;}
@@ -304,6 +316,14 @@ function esc(str){
   return div.innerHTML;
 }
 
+function sanitizeSvg(svg){
+  if(typeof svg !== 'string') return null;
+  const trimmed = svg.trim();
+  if(!/^<svg[\s\S]*<\/svg>$/i.test(trimmed)) return null;
+  if(/<script|javascript:|on[a-z]+\s*=|<image|href\s*=/i.test(trimmed)) return null;
+  return trimmed;
+}
+
 function renderBrief(b){
   const dateStr = new Date().toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
 
@@ -314,7 +334,20 @@ function renderBrief(b){
     </div>
   `).join('');
 
-  const productTypesHtml = `<div class="pill-list">${(b.product_types || []).map(p => `<span class="pill">${esc(p)}</span>`).join('')}</div>`;
+  const visualsByType = {};
+  (b.product_visuals || []).forEach(v => {
+    const safeSvg = sanitizeSvg(v && v.svg);
+    if(v && v.product_type && safeSvg) visualsByType[v.product_type.trim().toLowerCase()] = safeSvg;
+  });
+
+  const productTypesHtml = (b.product_types || []).every(p => visualsByType[String(p).trim().toLowerCase()])
+    ? `<div class="visual-grid">${(b.product_types || []).map(p => `
+        <div class="visual-item">
+          <div class="pv-icon">${visualsByType[String(p).trim().toLowerCase()]}</div>
+          <div class="pv-label">${esc(p)}</div>
+        </div>
+      `).join('')}</div>`
+    : `<div class="pill-list">${(b.product_types || []).map(p => `<span class="pill">${esc(p)}</span>`).join('')}</div>`;
   const attributesHtml = `<ul class="check-list">${(b.attributes || []).map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
   const gapsHtml = `<ol class="num-list">${(b.priority_gaps || []).map((g,i) => `<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(g)}</span></li>`).join('')}</ol>`;
   const keywordsHtml = `<div class="keyword-cloud">${(b.keywords || []).map(k => `<span class="pill">${esc(k)}</span>`).join('')}</div>`;
