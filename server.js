@@ -72,7 +72,7 @@ app.post('/api/trend-brief', async (req, res) => {
       headers['Authorization'] = `Bearer ${API_KEY}`;
       body = {
         model: CHAT_MODEL,
-        max_tokens: 2400,
+        max_tokens: 4000,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: `Category or SSCAT: ${category}` }
@@ -83,7 +83,7 @@ app.post('/api/trend-brief', async (req, res) => {
       headers['anthropic-version'] = '2023-06-01';
       body = {
         model: 'claude-sonnet-5',
-        max_tokens: 2400,
+        max_tokens: 4000,
         system: SYSTEM_PROMPT,
         messages: [
           { role: 'user', content: `Category or SSCAT: ${category}` }
@@ -107,13 +107,16 @@ app.post('/api/trend-brief', async (req, res) => {
 
     const data = await response.json();
     let raw;
+    let truncated = false;
     if (USE_CHAT_COMPLETIONS) {
       raw = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+      truncated = data.choices && data.choices[0] && data.choices[0].finish_reason === 'length';
     } else {
       const textBlocks = (data.content || [])
         .filter((b) => b.type === 'text')
         .map((b) => b.text);
       raw = textBlocks.join('\n').trim();
+      truncated = data.stop_reason === 'max_tokens';
     }
     raw = raw.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
 
@@ -123,8 +126,14 @@ app.post('/api/trend-brief', async (req, res) => {
     } catch (parseErr) {
       const match = raw.match(/\{[\s\S]*\}/);
       if (match) {
-        brief = JSON.parse(match[0]);
+        try {
+          brief = JSON.parse(match[0]);
+        } catch (secondErr) {
+          console.error('JSON parse failed even after regex extraction.', { truncated, rawLength: raw.length, rawTail: raw.slice(-200) });
+          throw secondErr;
+        }
       } else {
+        console.error('JSON parse failed, no closing brace found (likely truncated).', { truncated, rawLength: raw.length, rawTail: raw.slice(-200) });
         throw parseErr;
       }
     }
@@ -132,7 +141,9 @@ app.post('/api/trend-brief', async (req, res) => {
     res.json(brief);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Could not generate the brief. Please try again.' });
+    res.status(500).json({
+      error: 'Could not generate the brief (the response may have been cut off). Please try again.'
+    });
   }
 });
 
